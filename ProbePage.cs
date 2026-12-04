@@ -140,7 +140,7 @@ public class ProbePage : ContentPage
 	{
 		// MAUI writes transforms to the ContainerView when a wrapper exists.
 		var element = (FrameworkElement)(label.Handler!.ContainerView ?? label.Handler.PlatformView)!;
-		if (element is not TextBlock)
+		if (element is not Microsoft.UI.Xaml.Controls.TextBlock)
 		{
 			throw new InvalidOperationException($"Expected a TextBlock but MAUI transforms a {element.GetType().FullName}.");
 		}
