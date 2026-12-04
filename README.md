@@ -43,13 +43,13 @@ Plain `Label`s (platform view `TextBlock`), `Scale` 0.5, `TranslationX` 50, rota
 
 Each job is green only when its leg matches, so the workflow is green only when the bug leg shows the bug and the control and fix legs are clean.
 
-CI: (run link added after the first run)
+CI: [run 47294887233](https://github.com/TheCodeTraveler/maui-windows-stale-plane-projection-repro/actions/runs/47294887233)
 
 Upstream issue: (to be filed)
 
 ## Root cause and recommended fix
 
-Root cause: [`src/Core/src/Platform/Windows/TransformationExtensions.cs`](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs) (`UpdateTransformation`), identical in 11.0.10 and on main. [Lines 19-27](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs#L19-L27) clear `Projection` only when all transforms are the identity; [lines 58-67](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs#L58-L67) (RotationX and RotationY are 0, something else is set) assign only `RenderTransform`.
+Root cause: [`src/Core/src/Platform/Windows/TransformationExtensions.cs`](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs) (`UpdateTransformation`) in 11.0.10; main has the same logic (it adds one diagnostics line). [Lines 19-27](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs#L19-L27) clear `Projection` only when all transforms are the identity; [lines 58-68](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs#L58-L68) (RotationX and RotationY are 0, something else is set) assign only `RenderTransform`.
 
 Recommended fix: in that else-branch, set `frameworkElement.Projection = null;` as the identity branch does (or only when `Projection is PlaneProjection`). A device test next to `RotationYInitializeCorrectly` (`HandlerTestBaseOfT.Windows.cs`) can set `Scale` and `RotationY` 30, set `RotationY` 0, and assert `GetRotationY(handler)` is 0.
 
