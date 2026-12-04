@@ -38,7 +38,7 @@ public static class StalePlaneProjectionFix
 			ViewHandler.ViewMapper.AppendToMapping(key, static (handler, view) =>
 			{
 				if (view.RotationX == 0 && view.RotationY == 0
-					&& handler.PlatformView is Microsoft.UI.Xaml.FrameworkElement { Projection: Microsoft.UI.Xaml.Media.PlaneProjection } element)
+					&& (handler.ContainerView ?? handler.PlatformView) is Microsoft.UI.Xaml.FrameworkElement { Projection: Microsoft.UI.Xaml.Media.PlaneProjection } element)
 				{
 					element.Projection = null;
 				}

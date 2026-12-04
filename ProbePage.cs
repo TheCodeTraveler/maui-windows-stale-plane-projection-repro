@@ -125,7 +125,7 @@ public class ProbePage : ContentPage
 		var deadline = DateTime.UtcNow.AddSeconds(20);
 		while (DateTime.UtcNow < deadline)
 		{
-			if (label.Handler?.PlatformView is FrameworkElement { ActualWidth: > 0 })
+			if ((label.Handler?.ContainerView ?? label.Handler?.PlatformView) is FrameworkElement { ActualWidth: > 0 })
 			{
 				return;
 			}
@@ -138,7 +138,13 @@ public class ProbePage : ContentPage
 
 	static SubjectResult Measure(string name, Label label)
 	{
-		var element = (FrameworkElement)label.Handler!.PlatformView!;
+		// MAUI writes transforms to the ContainerView when a wrapper exists.
+		var element = (FrameworkElement)(label.Handler!.ContainerView ?? label.Handler.PlatformView)!;
+		if (element is not TextBlock)
+		{
+			throw new InvalidOperationException($"Expected a TextBlock but MAUI transforms a {element.GetType().FullName}.");
+		}
+
 		var plane = element.Projection as PlaneProjection;
 		var composite = element.RenderTransform as CompositeTransform;
 		var projectionOffsetX = plane?.GlobalOffsetX ?? 0;

@@ -20,7 +20,7 @@ Plain `Label`s (platform view `TextBlock`), `Scale` 0.5, `TranslationX` 50, rota
 
 | Subject (leg `bug`) | Observed | Expected |
 | --- | --- | --- |
-| `Scale` set, `RotationY` 30 then 0 | `PlaneProjection` with `RotationY` -30 | `Projection` null (MAUI writes null for the same values on a fresh view) |
+| `Scale` set, `RotationY` 30 then 0 | `PlaneProjection` with `RotationY` -30 | `Projection` null (no projection, as on a fresh view with the same values) |
 | `Scale` set, `RotationX` 30 then 0 | `PlaneProjection` with `RotationX` -30 | `Projection` null |
 | `TranslationX` 50, `RotationY` 30 then 0 | `PlaneProjection` `GlobalOffsetX` 50 and `CompositeTransform` `TranslateX` 50 (100 in total) | 50 in total, no projection |
 
@@ -53,4 +53,4 @@ Root cause: `src/Core/src/Platform/Windows/TransformationExtensions.cs` (`Update
 
 Recommended fix: in that else-branch, set `frameworkElement.Projection = null;` as the identity branch does (or only when `Projection is PlaneProjection`). A device test next to `RotationYInitializeCorrectly` (`HandlerTestBaseOfT.Windows.cs`) can set `Scale` and `RotationY` 30, set `RotationY` 0, and assert `GetRotationY(handler)` is 0.
 
-Related: dotnet/maui#13438 (closed as not planned) describes a view that jumps up whenever `RotationY` passes 0 with a `TranslationY` set, which fits the doubled translation above.
+Related: dotnet/maui#13438 (closed as not planned) describes a view that "glitches every few seconds so that it jumps up the screen" during a repeating `RotationY` animation after a `TranslateTo`. A tick with `RotationY` exactly 0 would double the translation as above, which fits.
