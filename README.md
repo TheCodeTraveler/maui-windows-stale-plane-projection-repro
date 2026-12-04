@@ -45,7 +45,7 @@ Each job is green only when its leg matches, so the workflow is green only when 
 
 CI: [run 47294887233](https://github.com/TheCodeTraveler/maui-windows-stale-plane-projection-repro/actions/runs/47294887233)
 
-Upstream issue: (to be filed)
+Upstream issue: [dotnet/maui#41297](https://github.com/dotnet/maui/issues/41297)
 
 ## Root cause and recommended fix
 
