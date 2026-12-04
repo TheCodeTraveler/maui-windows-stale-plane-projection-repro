@@ -1,6 +1,6 @@
 # MAUI Windows: RotationX/RotationY back to 0 keeps the old PlaneProjection when Scale or Translation is set
 
-On Windows, `UpdateTransformation` removes `Projection` only when every transform is the identity. If `RotationX` and `RotationY` return to 0 while `Scale`, `ScaleX/Y`, `Translation*` or `Rotation` is still set, it writes only a `CompositeTransform`, so the previous `PlaneProjection` stays: the view stays turned, and a translation is applied twice (projection `GlobalOffset` plus the `CompositeTransform`). This repro runs on Windows only.
+On Windows, `UpdateTransformation` removes `Projection` only when every transform is the identity. If `RotationX` and `RotationY` return to 0 while `Scale`, `ScaleX/Y`, `Translation*` or `Rotation` is still set, it sets only `RenderTransform` (a `CompositeTransform`), so the previous `PlaneProjection` stays: the view stays turned, and a translation is applied twice (projection `GlobalOffset` plus the `CompositeTransform`). This repro runs on Windows only.
 
 ## Reproduce locally (Windows x64)
 
@@ -49,7 +49,7 @@ Upstream issue: (to be filed)
 
 ## Root cause and recommended fix
 
-Root cause: `src/Core/src/Platform/Windows/TransformationExtensions.cs` (`UpdateTransformation`), identical in 11.0.10 and on main. Lines 19-27 clear `Projection` only when all transforms are the identity; lines 58-67 (RotationX and RotationY are 0, something else is set) assign only `RenderTransform`.
+Root cause: [`src/Core/src/Platform/Windows/TransformationExtensions.cs`](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs) (`UpdateTransformation`), identical in 11.0.10 and on main. [Lines 19-27](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs#L19-L27) clear `Projection` only when all transforms are the identity; [lines 58-67](https://github.com/dotnet/maui/blob/5e4acac29f253a7e969c2bf0f6479eb110783be2/src/Core/src/Platform/Windows/TransformationExtensions.cs#L58-L67) (RotationX and RotationY are 0, something else is set) assign only `RenderTransform`.
 
 Recommended fix: in that else-branch, set `frameworkElement.Projection = null;` as the identity branch does (or only when `Projection is PlaneProjection`). A device test next to `RotationYInitializeCorrectly` (`HandlerTestBaseOfT.Windows.cs`) can set `Scale` and `RotationY` 30, set `RotationY` 0, and assert `GetRotationY(handler)` is 0.
 

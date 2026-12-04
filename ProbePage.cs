@@ -14,6 +14,7 @@ public sealed record SubjectResult(
 	double ProjectionRotationY,
 	double ProjectionGlobalOffsetX,
 	string RenderTransform,
+	bool RenderTransformIsIdentity,
 	double CompositeTranslateX,
 	double EffectiveTranslateX);
 
@@ -27,8 +28,6 @@ public class ProbePage : ContentPage
 	public static readonly string Leg = Environment.GetEnvironmentVariable("REPRO_LEG") ?? "";
 	static readonly string outputDirectory = Path.GetFullPath(Environment.GetEnvironmentVariable("REPRO_OUT_DIR") ?? Path.Combine(AppContext.BaseDirectory, "results"));
 
-	// bug and fix: another transform is set, then a rotation returns to 0 (the trigger).
-	// control: the same final values without that history, and a rotation returning to 0 with no other transform.
 	static readonly string[] subjectNames = Leg == "control"
 		? ["fresh-scale-no-rotation", "fresh-translation-no-rotation", "rotate-y-only-back-to-zero", "rotate-x-only-back-to-zero"]
 		: ["scale-rotate-y-back-to-zero", "scale-rotate-x-back-to-zero", "translation-rotate-y-back-to-zero"];
@@ -138,7 +137,7 @@ public class ProbePage : ContentPage
 
 	static SubjectResult Measure(string name, Label label)
 	{
-		// MAUI writes transforms to the ContainerView when a wrapper exists.
+		// Measure what MAUI transforms; a wrapper would mean this is not the plain Label the repro claims.
 		var element = (FrameworkElement)(label.Handler!.ContainerView ?? label.Handler.PlatformView)!;
 		if (element is not Microsoft.UI.Xaml.Controls.TextBlock)
 		{
@@ -158,6 +157,8 @@ public class ProbePage : ContentPage
 			plane?.RotationY ?? 0,
 			projectionOffsetX,
 			element.RenderTransform?.GetType().Name ?? "none",
+			// WinUI reads a null RenderTransform back as an identity MatrixTransform.
+			element.RenderTransform is null or MatrixTransform { Matrix: { M11: 1, M12: 0, M21: 0, M22: 1, OffsetX: 0, OffsetY: 0 } },
 			compositeTranslateX,
 			projectionOffsetX + compositeTranslateX);
 	}

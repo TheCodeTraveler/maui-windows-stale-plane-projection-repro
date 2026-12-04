@@ -7,8 +7,8 @@
   "control": {
     "fresh-scale-no-rotation": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "effectiveTranslateX": 0},
     "fresh-translation-no-rotation": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "compositeTranslateX": 50, "effectiveTranslateX": 50},
-    "rotate-y-only-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "none", "projection": "none"},
-    "rotate-x-only-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "none", "projection": "none"}
+    "rotate-y-only-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "MatrixTransform", "renderTransformIsIdentity": true, "projection": "none"},
+    "rotate-x-only-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "MatrixTransform", "renderTransformIsIdentity": true, "projection": "none"}
   },
   "fix": {
     "scale-rotate-y-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "projectionRotationY": 0, "effectiveTranslateX": 0},

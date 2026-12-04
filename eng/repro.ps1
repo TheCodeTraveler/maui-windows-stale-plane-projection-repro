@@ -26,7 +26,7 @@ if ($Phase -in 'All', 'Build') {
     }
 
     $assets = Get-Content (Join-Path $root 'obj/project.assets.json') -Raw | ConvertFrom-Json
-    $resolved = $assets.libraries.PSObject.Properties.Name | Where-Object { $_ -match '^(Microsoft\.Maui\.Controls|Microsoft\.WindowsAppSDK)/' }
+    $resolved = $assets.libraries.PSObject.Properties.Name | Where-Object { $_ -match '^(Microsoft\.Maui\.Controls|Microsoft\.Maui\.Core|Microsoft\.WindowsAppSDK|Microsoft\.NETCore\.App\.Runtime\.win-x64)/' }
     $versions = @("Runner OS: $env:ImageOS / $env:ImageVersion") + $resolved + @('', 'dotnet workload list:') + (dotnet workload list)
     $versions | Set-Content (Join-Path $resultsDirectory 'versions.txt')
     $versions | ForEach-Object { Write-Host $_ }
