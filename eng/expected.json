@@ -1,0 +1,18 @@
+{
+  "bug": {
+    "scale-rotate-y-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "PlaneProjection", "projectionRotationY": -30, "effectiveTranslateX": 0},
+    "scale-rotate-x-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "PlaneProjection", "projectionRotationX": -30, "effectiveTranslateX": 0},
+    "translation-rotate-y-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "PlaneProjection", "projectionRotationY": -30, "projectionGlobalOffsetX": 50, "compositeTranslateX": 50, "effectiveTranslateX": 100}
+  },
+  "control": {
+    "fresh-scale-no-rotation": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "effectiveTranslateX": 0},
+    "fresh-translation-no-rotation": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "compositeTranslateX": 50, "effectiveTranslateX": 50},
+    "rotate-y-only-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "none", "projection": "none"},
+    "rotate-x-only-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "none", "projection": "none"}
+  },
+  "fix": {
+    "scale-rotate-y-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "projectionRotationY": 0, "effectiveTranslateX": 0},
+    "scale-rotate-x-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "projectionRotationX": 0, "effectiveTranslateX": 0},
+    "translation-rotate-y-back-to-zero": {"platformView": "Microsoft.UI.Xaml.Controls.TextBlock", "renderTransform": "CompositeTransform", "projection": "none", "projectionGlobalOffsetX": 0, "compositeTranslateX": 50, "effectiveTranslateX": 50}
+  }
+}

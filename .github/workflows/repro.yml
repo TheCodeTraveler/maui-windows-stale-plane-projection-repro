@@ -1,0 +1,55 @@
+name: repro
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repro:
+    name: ${{ matrix.leg }} (${{ matrix.configuration }})
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [bug, control, fix]
+        configuration: [Debug, Release]
+    steps:
+      - name: Setup repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET SDK from global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install .NET MAUI Windows workload
+        shell: pwsh
+        run: |
+          dotnet workload install maui-windows
+          if ($LASTEXITCODE -ne 0) { throw "dotnet workload install failed with exit code $LASTEXITCODE" }
+          dotnet workload list
+
+      - name: Build the app (${{ matrix.leg }}, ${{ matrix.configuration }})
+        shell: pwsh
+        run: ./eng/repro.ps1 -Leg ${{ matrix.leg }} -Configuration ${{ matrix.configuration }} -Phase Build
+
+      - name: Run the app (${{ matrix.leg }}, ${{ matrix.configuration }})
+        shell: pwsh
+        run: ./eng/repro.ps1 -Leg ${{ matrix.leg }} -Configuration ${{ matrix.configuration }} -Phase Run
+
+      - name: Assert results match eng/expected.json (${{ matrix.leg }}, ${{ matrix.configuration }})
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./eng/repro.ps1 -Leg ${{ matrix.leg }} -Configuration ${{ matrix.configuration }} -Phase Assert
+
+      - name: Upload results and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: results-${{ matrix.leg }}-${{ matrix.configuration }}
+          path: results/
+          if-no-files-found: error
